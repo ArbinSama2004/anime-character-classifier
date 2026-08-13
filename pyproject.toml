@@ -1,0 +1,42 @@
+[project]
+name = "anime-character-classifier"
+version = "0.1.0"
+description = "Anime character recognition with transfer learning and confidence-based OOD rejection"
+readme = "README.md"
+requires-python = ">=3.12"
+
+# Stage 1 only needs dataset tooling. Torch lives in training/ and backend/,
+# so dataset preparation stays runnable without a multi-GB install.
+dependencies = [
+    "pillow>=11.0",
+    "pillow-avif-plugin>=1.5",
+    "imagehash>=4.3",
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "tqdm>=4.66",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv.workspace]
+members = ["backend", "frontend"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.isort]
+# scripts/ is added to sys.path when the Stage 1 scripts run, so its shared
+# module is first-party even though it is not an installed package.
+known-first-party = ["dataset_common"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripts"]

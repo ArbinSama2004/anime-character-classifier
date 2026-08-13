@@ -1,0 +1,29 @@
+# Datasets: raw and derived images are large and reproducible from raw/.
+# Manifests under data/splits and data/metadata ARE tracked (see negations below).
+data/raw/
+data/interim/
+data/processed/
+!data/metadata/
+!data/splits/
+
+# Model artifacts
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.ckpt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

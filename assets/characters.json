@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "_comment": "Single source of truth for the 15 supported classes. class_index is FROZEN: it defines the output-layer ordering baked into every trained checkpoint. Never reorder or renumber these entries; to retire a character, retrain and bump schema_version.",
+  "characters": [
+    {
+      "class_index": 0,
+      "slug": "naruto-uzumaki",
+      "name": "Naruto Uzumaki",
+      "series": "Naruto",
+      "series_slug": "naruto",
+      "raw_dir": "data/raw/known/naruto/Naruto_Uzumaki"
+    },
+    {
+      "class_index": 1,
+      "slug": "sasuke-uchiha",
+      "name": "Sasuke Uchiha",
+      "series": "Naruto",
+      "series_slug": "naruto",
+      "raw_dir": "data/raw/known/naruto/Sasuke_Uchiha"
+    },
+    {
+      "class_index": 2,
+      "slug": "kakashi-hatake",
+      "name": "Kakashi Hatake",
+      "series": "Naruto",
+      "series_slug": "naruto",
+      "raw_dir": "data/raw/known/naruto/Kakashi_Hatake"
+    },
+    {
+      "class_index": 3,
+      "slug": "jiraiya",
+      "name": "Jiraiya",
+      "series": "Naruto",
+      "series_slug": "naruto",
+      "raw_dir": "data/raw/known/naruto/Jiraya"
+    },
+    {
+      "class_index": 4,
+      "slug": "tsunade",
+      "name": "Tsunade",
+      "series": "Naruto",
+      "series_slug": "naruto",
+      "raw_dir": "data/raw/known/naruto/Tsunade"
+    },
+    {
+      "class_index": 5,
+      "slug": "monkey-d-luffy",
+      "name": "Monkey D. Luffy",
+      "series": "One Piece",
+      "series_slug": "one-piece",
+      "raw_dir": "data/raw/known/one_piece/Monkey_D_Luffy"
+    },
+    {
+      "class_index": 6,
+      "slug": "roronoa-zoro",
+      "name": "Roronoa Zoro",
+      "series": "One Piece",
+      "series_slug": "one-piece",
+      "raw_dir": "data/raw/known/one_piece/Roronoa_Zoro"
+    },
+    {
+      "class_index": 7,
+      "slug": "nico-robin",
+      "name": "Nico Robin",
+      "series": "One Piece",
+      "series_slug": "one-piece",
+      "raw_dir": "data/raw/known/one_piece/Nico_Robin"
+    },
+    {
+      "class_index": 8,
+      "slug": "trafalgar-d-law",
+      "name": "Trafalgar D. Water Law",
+      "series": "One Piece",
+      "series_slug": "one-piece",
+      "raw_dir": "data/raw/known/one_piece/Trafalgar_D_Law"
+    },
+    {
+      "class_index": 9,
+      "slug": "shanks",
+      "name": "Shanks",
+      "series": "One Piece",
+      "series_slug": "one-piece",
+      "raw_dir": "data/raw/known/one_piece/Red_Haired_Shanks"
+    },
+    {
+      "class_index": 10,
+      "slug": "ichigo-kurosaki",
+      "name": "Ichigo Kurosaki",
+      "series": "Bleach",
+      "series_slug": "bleach",
+      "raw_dir": "data/raw/known/bleach/Kurosaki_Ichigo"
+    },
+    {
+      "class_index": 11,
+      "slug": "byakuya-kuchiki",
+      "name": "Byakuya Kuchiki",
+      "series": "Bleach",
+      "series_slug": "bleach",
+      "raw_dir": "data/raw/known/bleach/Byakyuya_Kuchiki"
+    },
+    {
+      "class_index": 12,
+      "slug": "kenpachi-zaraki",
+      "name": "Kenpachi Zaraki",
+      "series": "Bleach",
+      "series_slug": "bleach",
+      "raw_dir": "data/raw/known/bleach/Kenpachi_Zaraki"
+    },
+    {
+      "class_index": 13,
+      "slug": "yoruichi-shihouin",
+      "name": "Yoruichi Shihouin",
+      "series": "Bleach",
+      "series_slug": "bleach",
+      "raw_dir": "data/raw/known/bleach/Yoruichi_Shihouin"
+    },
+    {
+      "class_index": 14,
+      "slug": "kisuke-urahara",
+      "name": "Kisuke Urahara",
+      "series": "Bleach",
+      "series_slug": "bleach",
+      "raw_dir": "data/raw/known/bleach/Kisuke_Urahara"
+    }
+  ]
+}

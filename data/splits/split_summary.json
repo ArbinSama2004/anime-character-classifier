@@ -1,0 +1,26 @@
+{
+  "seed": 42,
+  "known_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "ood_fractions": {
+    "validation": 0.5,
+    "test": 0.5
+  },
+  "known_counts": {
+    "train": 361,
+    "validation": 78,
+    "test": 75
+  },
+  "ood_counts": {
+    "validation": 69,
+    "test": 63
+  },
+  "num_classes": 15,
+  "grouping": {
+    "known": "perceptual-hash near-duplicate cluster",
+    "ood": "unsupported subject directory"
+  }
+}
