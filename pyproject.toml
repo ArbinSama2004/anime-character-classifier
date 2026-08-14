@@ -37,9 +37,21 @@ dev = [
 [tool.uv.workspace]
 members = ["backend", "frontend", "training"]
 
+# PyPI's default torch wheel for Linux bundles the full CUDA runtime, which
+# added ~15 GB to the CPU-only serving image. Nothing in this project needs
+# CUDA: training runs on Colab (which provides its own torch) or locally on
+# Apple Silicon via MPS, and the container serves on CPU. The cpu index also
+# carries the macOS wheels, so MPS still works for local training.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.uv.sources]
 anime-training = { workspace = true }
 anime-api = { workspace = true }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
 [tool.ruff]
 line-length = 100

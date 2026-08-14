@@ -1,0 +1,49 @@
+# Local deployment:  docker compose up --build
+#   UI  -> http://localhost:8501
+#   API -> http://localhost:8000/docs
+#
+# Requires a trained checkpoint at models/resnet18-baseline.pt (Stage 2). The
+# models/ and assets/ directories are mounted read-only rather than baked into
+# the images: model weights are gitignored build artifacts, and assets/audio/
+# holds copyrighted voice clips that must not end up in a distributable image.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./assets:/app/assets:ro
+    environment:
+      # Streamlit's own origin, since the browser talks only to the frontend.
+      ANIME_API_CORS_ORIGINS: '["http://localhost:8501"]'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      ANIME_UI_API_BASE_URL: http://backend:8000
+    depends_on:
+      # Waits for the health check, not just container start: the backend loads
+      # a checkpoint at startup, so it accepts connections well before it can
+      # actually serve a prediction.
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

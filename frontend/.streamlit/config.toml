@@ -1,0 +1,13 @@
+[server]
+# Matches the API's ANIME_API_MAX_UPLOAD_BYTES (5 MB). Without this Streamlit
+# advertises its own 200 MB default in the uploader, letting a user transfer a
+# large file only to have the backend reject it with a 413. Failing in the
+# browser instead is both faster and clearer.
+maxUploadSize = 5
+
+# The container has no browser to open, and Streamlit's usage prompt blocks
+# startup when stdin is not a terminal.
+headless = true
+
+[browser]
+gatherUsageStats = false

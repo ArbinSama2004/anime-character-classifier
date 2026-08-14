@@ -16,9 +16,10 @@ import torch
 from PIL import Image
 
 from anime_training.config import DataConfig, ModelConfig
-from anime_training.models import build_model, select_device
+from anime_training.gradcam import GradCAM, overlay_heatmap
+from anime_training.models import GRADCAM_LAYER, build_model, select_device
 from anime_training.preprocessing import PROCESSED_SIZE, pad_to_square
-from anime_training.transforms import build_inference_transform
+from anime_training.transforms import build_display_transform, build_inference_transform
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +74,12 @@ class ModelService:
             center_crop_ratio=self.metadata["center_crop_ratio"],
         )
         self.transform = build_inference_transform(data_config)
+        self.display_transform = build_display_transform(data_config)
+        # Older checkpoints predate this metadata key; fall back to the
+        # architecture default rather than refusing to serve.
+        self.gradcam_layer = self.metadata.get(
+            "gradcam_layer", GRADCAM_LAYER[self.metadata["architecture"]]
+        )
 
         logger.info(
             "Loaded %s (%s): threshold=%.3f temperature=%.3f device=%s",
@@ -83,18 +90,26 @@ class ModelService:
             self.device,
         )
 
+    def _to_input_tensor(self, image: Image.Image) -> torch.Tensor:
+        """Decoded upload -> batched model input.
+
+        pad_to_square here is the same function and the same PROCESSED_SIZE
+        that scripts/preprocess.py applied to every training, validation and
+        test image -- see backend/tests/test_serving_parity.py for the check
+        that pins this. Shared by predict() and explain() so the two cannot
+        drift into preprocessing an upload differently.
+        """
+        padded = pad_to_square(image, PROCESSED_SIZE)
+        return self.transform(padded).unsqueeze(0).to(self.device)
+
     @torch.no_grad()
     def predict(self, image: Image.Image) -> Prediction:
         """Run the full serving pipeline on one already-decoded RGB image.
 
         `image` should already be through anime_api.image_validation's decode
-        step (EXIF-corrected, RGB). pad_to_square here is the same function and
-        the same PROCESSED_SIZE that scripts/preprocess.py applied to every
-        training, validation and test image -- see
-        backend/tests/test_serving_parity.py for the check that pins this.
+        step (EXIF-corrected, RGB).
         """
-        padded = pad_to_square(image, PROCESSED_SIZE)
-        tensor = self.transform(padded).unsqueeze(0).to(self.device)
+        tensor = self._to_input_tensor(image)
 
         logits = self.model(tensor).float() / self.temperature
         probabilities = torch.softmax(logits, dim=1)[0]
@@ -110,3 +125,23 @@ class ModelService:
             confidence=confidence_value,
             probabilities=[float(p) for p in probabilities],
         )
+
+    def explain(self, image: Image.Image, class_index: int) -> Image.Image:
+        """Grad-CAM overlay for `class_index`, on the image the model saw.
+
+        The base image is the centre-cropped model input, not the user's
+        original upload: the heatmap is only meaningful over the pixels the
+        network actually received, and showing it over the full upload would
+        imply the model considered regions the crop discarded.
+
+        Runs a second forward pass rather than reusing predict()'s. Grad-CAM
+        needs a graph, predict() runs under no_grad, and at ~16ms per pass the
+        duplicated work is not worth entangling the two paths over.
+        """
+        tensor = self._to_input_tensor(image)
+        base = self.display_transform(pad_to_square(image, PROCESSED_SIZE))
+
+        with GradCAM(self.model, self.gradcam_layer) as explainer:
+            cam = explainer.heatmap(tensor, class_index)
+
+        return overlay_heatmap(base, cam)

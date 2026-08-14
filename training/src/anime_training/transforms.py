@@ -66,6 +66,23 @@ def build_inference_transform(data: DataConfig) -> transforms.Compose:
     )
 
 
+def build_display_transform(data: DataConfig) -> transforms.Compose:
+    """The geometric half of the inference pipeline, stopping before ToTensor.
+
+    Produces the PIL image corresponding exactly to what the network receives,
+    for overlaying a Grad-CAM heatmap. Reconstructing this by denormalising the
+    input tensor would round-trip through float and reintroduce the very
+    train/serve drift the shared-transform design exists to prevent, so the
+    geometry is expressed once and this reuses it.
+    """
+    return transforms.Compose(
+        [
+            transforms.Resize(resize_edge(data), interpolation=Image.BICUBIC),
+            transforms.CenterCrop(data.input_size),
+        ]
+    )
+
+
 def build_train_transform(data: DataConfig, augment: AugmentConfig) -> transforms.Compose:
     """Stochastic pipeline for training only.
 

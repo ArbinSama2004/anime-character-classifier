@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, File, UploadFile
+import base64
+import io
+
+from fastapi import APIRouter, Depends, File, Query, UploadFile
+from PIL import Image
 
 from ..assets_service import AssetService
 from ..config import Settings, get_settings
@@ -19,9 +23,23 @@ router = APIRouter(tags=["predictions"])
 PredictionResponse = AcceptedPrediction | RejectedPrediction
 
 
+def _to_data_uri(image: Image.Image) -> str:
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
+    return f"data:image/png;base64,{encoded}"
+
+
 @router.post("/predictions", response_model=PredictionResponse)
 async def create_prediction(
     file: UploadFile = File(...),
+    include_gradcam: bool = Query(
+        False,
+        description=(
+            "Return a Grad-CAM overlay as an inline data URI. Off by default: it "
+            "costs a second forward pass and adds ~50-100 KB to the response."
+        ),
+    ),
     model_service: ModelService = Depends(get_model_service),
     asset_service: AssetService = Depends(get_asset_service),
     settings: Settings = Depends(get_settings),
@@ -35,11 +53,20 @@ async def create_prediction(
     prediction = model_service.predict(image)
     model_version = model_service.metadata.get("model_version", "unknown")
 
+    gradcam = None
+    if include_gradcam:
+        # Explained against the argmax class in both branches -- for a rejection
+        # that is the class it came closest to, which is what the heatmap is
+        # actually showing.
+        gradcam = _to_data_uri(model_service.explain(image, prediction.class_index))
+
     if not prediction.accepted:
         return RejectedPrediction(
             accepted=False,
             confidence=round(prediction.confidence, 4),
             model_version=model_version,
+            gradcam=gradcam,
+            nearest_slug=prediction.slug,
         )
 
     character = asset_service.get(prediction.slug)
@@ -65,4 +92,5 @@ async def create_prediction(
         ),
         confidence=round(prediction.confidence, 4),
         model_version=model_version,
+        gradcam=gradcam,
     )

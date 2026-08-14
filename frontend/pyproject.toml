@@ -3,11 +3,23 @@ name = "anime-ui"
 version = "0.1.0"
 description = "Streamlit frontend for anime character recognition"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "streamlit>=1.37",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+# The spec's layout puts services/ and components/ at the frontend root. They
+# live under an anime_ui package instead, because installing directories named
+# `services` and `components` as top-level importable packages would claim two
+# very generic names in the shared workspace environment. The structure is
+# otherwise unchanged. pages/ stays at the frontend root because Streamlit
+# discovers multipage apps relative to the entry script, not the package.
 [tool.hatch.build.targets.wheel]
-packages = ["services"]
+packages = ["src/anime_ui"]

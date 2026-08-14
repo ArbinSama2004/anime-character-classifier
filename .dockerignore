@@ -1,0 +1,30 @@
+# The build context is the repository root (both Dockerfiles need the workspace
+# root's pyproject.toml and uv.lock), so without this Docker would ship the
+# ~150 MB dataset to the daemon on every build.
+data/
+docs/
+models/
+assets/
+.venv/
+.git/
+.github/
+
+# Notebooks carry executed output and are training-time only.
+training/notebooks/
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+.DS_Store
+.idea/
+.vscode/
+
+# Tests are not needed in a runtime image.
+backend/tests/
+frontend/tests/
+training/tests/
+scripts/tests/

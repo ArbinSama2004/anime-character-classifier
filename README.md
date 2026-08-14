@@ -13,7 +13,7 @@ See [docs/](docs/) for the full project overview.
 | 1 | Project init and dataset preparation | complete |
 | 2 | Model development | ResNet-18 trained and evaluated ([results](docs/stage2-results.md)) |
 | 3 | Backend (FastAPI) | complete ([details](docs/stage3-backend.md)) |
-| 4 | Frontend (Streamlit) and deployment | not started |
+| 4 | Frontend (Streamlit) and deployment | complete ([details](docs/stage4-frontend-deployment.md)) |
 
 ## Setup
 
@@ -88,6 +88,22 @@ Serves the selected model at `/predictions`, character metadata at
 `/characters`, and mounts `assets/` as static files. Full endpoint list, error
 contract and design notes in [docs/stage3-backend.md](docs/stage3-backend.md).
 
+## Stage 4: frontend and deployment
+
+```bash
+# two terminals, for local dev
+uv run --package anime-api uvicorn anime_api.main:app --reload
+uv run --package anime-ui streamlit run frontend/app.py
+
+# or the whole stack
+docker compose up --build
+```
+
+UI at `http://localhost:8501`, API docs at `http://localhost:8000/docs`. Both
+require a trained, calibrated checkpoint at `models/resnet18-baseline.pt`
+(Stage 2). Full design notes, including how the backend image went from
+17.1 GB to 3.1 GB, in [docs/stage4-frontend-deployment.md](docs/stage4-frontend-deployment.md).
+
 ## Key design decisions
 
 **Class ordering is frozen in `assets/characters.json`.** Class indices come from
@@ -121,6 +137,18 @@ backend's live-upload path calls the exact same `open_rgb`/`pad_to_square`
 functions Stage 1's offline pipeline uses, via a shared `anime_training`
 module. A test asserts the two paths produce a bit-identical tensor for the
 same source image.
+
+**Assets are proxied through the frontend, never linked to the browser.**
+`ApiClient.fetch_asset` fetches image/audio bytes server-side and hands them to
+Streamlit directly. Under Compose the backend's hostname (`backend:8000`)
+means nothing to the user's browser, so this is what lets local dev and
+Compose behave identically without CORS.
+
+**Docker images serve on CPU, deliberately.** The default PyPI torch wheel for
+Linux bundles the full CUDA runtime; pinning `torch`/`torchvision` to PyTorch's
+CPU-only index cut the backend image from 17.1 GB to 3.1 GB. Nothing in this
+project trains inside a container — Colab or local Apple Silicon (MPS) do that
+— so CUDA in the serving image was pure weight.
 
 ## Limitations
 
