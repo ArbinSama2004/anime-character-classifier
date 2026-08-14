@@ -12,6 +12,12 @@ models/*.pth
 models/*.onnx
 models/*.ckpt
 
+# Character voice clips are the show's copyrighted audio -- excluded from the
+# public repo. Ship them separately at deploy time (copy into the built image
+# or mount a volume). See assets/ASSETS_README.md.
+assets/audio/*
+!assets/audio/.gitkeep
+
 # Python
 __pycache__/
 *.py[cod]

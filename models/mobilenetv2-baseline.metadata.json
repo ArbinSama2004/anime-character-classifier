@@ -1,0 +1,207 @@
+{
+  "model_version": "0.1.0",
+  "config_name": "mobilenetv2-baseline",
+  "architecture": "mobilenet_v2",
+  "num_classes": 15,
+  "class_to_index": {
+    "naruto-uzumaki": 0,
+    "sasuke-uchiha": 1,
+    "kakashi-hatake": 2,
+    "jiraiya": 3,
+    "tsunade": 4,
+    "monkey-d-luffy": 5,
+    "roronoa-zoro": 6,
+    "nico-robin": 7,
+    "trafalgar-d-law": 8,
+    "shanks": 9,
+    "ichigo-kurosaki": 10,
+    "byakuya-kuchiki": 11,
+    "kenpachi-zaraki": 12,
+    "yoruichi-shihouin": 13,
+    "kisuke-urahara": 14
+  },
+  "index_to_slug": [
+    "naruto-uzumaki",
+    "sasuke-uchiha",
+    "kakashi-hatake",
+    "jiraiya",
+    "tsunade",
+    "monkey-d-luffy",
+    "roronoa-zoro",
+    "nico-robin",
+    "trafalgar-d-law",
+    "shanks",
+    "ichigo-kurosaki",
+    "byakuya-kuchiki",
+    "kenpachi-zaraki",
+    "yoruichi-shihouin",
+    "kisuke-urahara"
+  ],
+  "input_size": 224,
+  "resize_edge": 256,
+  "center_crop_ratio": 0.875,
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "pad_color": [
+    114,
+    114,
+    114
+  ],
+  "gradcam_layer": "features.18",
+  "rejection_threshold": 0.555,
+  "trained_at": "2026-08-14T07:20:14+00:00",
+  "best_epoch": 17,
+  "validation_metrics": {
+    "loss": 1.2081,
+    "top1_accuracy": 0.8333,
+    "macro_precision": 0.8604,
+    "macro_recall": 0.8333,
+    "macro_f1": 0.8261,
+    "per_class": {
+      "naruto-uzumaki": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 5
+      },
+      "sasuke-uchiha": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "support": 5
+      },
+      "kakashi-hatake": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "jiraiya": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 5
+      },
+      "tsunade": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "monkey-d-luffy": {
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333,
+        "support": 6
+      },
+      "roronoa-zoro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "nico-robin": {
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "support": 6
+      },
+      "trafalgar-d-law": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "shanks": {
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "support": 5
+      },
+      "ichigo-kurosaki": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "support": 5
+      },
+      "byakuya-kuchiki": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "support": 5
+      },
+      "kenpachi-zaraki": {
+        "precision": 0.4,
+        "recall": 0.4,
+        "f1": 0.4,
+        "support": 5
+      },
+      "yoruichi-shihouin": {
+        "precision": 0.625,
+        "recall": 1.0,
+        "f1": 0.7692,
+        "support": 5
+      },
+      "kisuke-urahara": {
+        "precision": 0.6667,
+        "recall": 0.8,
+        "f1": 0.7273,
+        "support": 5
+      }
+    }
+  },
+  "training_config": {
+    "name": "mobilenetv2-baseline",
+    "seed": 42,
+    "data": {
+      "input_size": 224,
+      "batch_size": 32,
+      "num_workers": 4,
+      "center_crop_ratio": 0.875
+    },
+    "augment": {
+      "min_scale": 0.55,
+      "max_scale": 1.0,
+      "hflip_prob": 0.5,
+      "rotation_degrees": 8.0,
+      "color_jitter": 0.2,
+      "blur_prob": 0.15
+    },
+    "model": {
+      "architecture": "mobilenet_v2",
+      "pretrained": true,
+      "dropout": 0.2
+    },
+    "train": {
+      "head_epochs": 8,
+      "head_lr": 0.001,
+      "finetune_epochs": 30,
+      "finetune_lr": 0.0001,
+      "unfreeze_from": "features.14",
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.1,
+      "early_stopping_patience": 8,
+      "monitor": "macro_f1"
+    }
+  },
+  "temperature": 0.609,
+  "threshold_selection": {
+    "criterion": "lowest false-rejection rate with FAR <= 0.4",
+    "auroc": 0.7713,
+    "known_validation_n": 78,
+    "ood_validation_n": 69,
+    "false_rejection_rate": 0.1923,
+    "false_acceptance_rate": 0.3913,
+    "accepted_accuracy": 0.873
+  }
+}

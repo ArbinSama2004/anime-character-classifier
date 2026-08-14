@@ -100,6 +100,43 @@ Test accuracy moved from 0.867 to 0.907 across that regeneration. Most of that i
 new split membership rather than the removed image: 0.04 on 75 images is three
 predictions.
 
+## Architecture comparison
+
+All three candidates were trained and their thresholds calibrated on the
+validation splits. **The test split was evaluated for the selected model only**,
+so the reported test numbers are measured once rather than searched over.
+
+| Model | px | Val macro F1 | AUROC | CPU latency | Size | Params |
+| --- | --- | --- | --- | --- | --- | --- |
+| **resnet18-baseline** | 224 | 0.833 | 0.750 | **16.7 ms** | 42.7 MB | 11.2M |
+| mobilenetv2-baseline | 224 | 0.826 | 0.771 | 29.0 ms | **8.8 MB** | 2.2M |
+| resnet18-320 | 320 | **0.855** | 0.724 | 27.9 ms | 42.7 MB | 11.2M |
+
+**Selected: ResNet-18 at 224.**
+
+The three are statistically indistinguishable on accuracy — a 0.03 spread in
+macro F1 across 78 validation images is about two predictions. The decision
+therefore falls to deployment efficiency, where ResNet-18 is 1.7× faster than
+either alternative.
+
+Two findings worth recording:
+
+**MobileNetV2 is slower than ResNet-18 on CPU here**, despite 5× fewer
+parameters. Depthwise separable convolutions have low arithmetic intensity and
+are memory-bandwidth bound; they win on the ARM mobile runtimes they were
+designed for, while ResNet-18's dense convolutions map onto highly optimised GEMM
+kernels under desktop PyTorch. MobileNetV2's remaining advantage is checkpoint
+size, which affects container image size but not request latency.
+
+**Higher input resolution did not pay for itself.** Training at 320px gained
++0.022 macro F1 for 1.7× the compute, so the ~31px effective face size implied by
+letterboxing is not the binding constraint on accuracy. This closes the
+resolution question raised during Stage 1.
+
+End-to-end accuracy is deliberately not used for this comparison: each model sits
+at a different threshold, so the metric conflates classifier quality with
+operating-point choice.
+
 ## Limitations
 
 - The test set holds 75 images, about five per class. Per-class precision and
@@ -108,17 +145,10 @@ predictions.
 - Rejection metrics come from 63 OOD test images. The false-acceptance rate
   carries roughly ±0.12 at 95% confidence, so 0.206 should be read as "somewhere
   around 8–33%".
-- Same-series rejection is the weakest part of the system and is unlikely to be
-  fixed by threshold tuning alone; it would need training-time exposure to hard
-  negatives or a different OOD scoring function.
-- Only ResNet-18 has been trained. The MobileNetV2 comparison and the 320px
-  resolution experiment are still open.
-
-## Open experiments
-
-- `training/configs/mobilenet_v2.yaml` — efficiency comparison
-- `training/configs/resnet18_320.yaml` — tests whether the ~31px effective face
-  size is the binding constraint on accuracy
-
-Compare these on **validation** macro F1 and evaluate only the winner on the test
-split, so the test set is measured once per model rather than searched over.
+- Same-series rejection, at 31% false acceptance, is the weakest part of the
+  system and the most likely source of user-visible errors once deployed. It is
+  unlikely to be fixed by threshold tuning alone; it would need training-time
+  exposure to hard negatives or a different OOD scoring function.
+- The architecture comparison rests on 78 validation images, where a 0.03
+  difference in macro F1 is roughly two predictions. The selection is driven by
+  latency, which is measured far more reliably than accuracy at this sample size.
