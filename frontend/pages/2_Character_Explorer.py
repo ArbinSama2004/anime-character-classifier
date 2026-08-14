@@ -56,4 +56,7 @@ for character in matches:
 
         left, _ = st.columns([1, 1])
         with left:
-            render_character_assets(detail)
+            # Autoplay only when this is the one card on screen -- several
+            # autoplaying clips at once (a broad search like "bleach") would
+            # overlap into noise. With one match, it's unambiguous.
+            render_character_assets(detail, autoplay=len(matches) == 1)

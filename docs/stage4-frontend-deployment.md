@@ -89,6 +89,31 @@ awkward to exercise directly. 22 tests cover error-body mapping for all 5
 backend error types, connection failures, query-parameter construction, and
 search matching.
 
+**A character's voice clip loops until paused, and autoplays where it's
+unambiguous.** On the Recognition result and on an Explorer search that
+narrows to exactly one character, the clip starts on its own and keeps
+repeating. On a broader Explorer search (e.g. "bleach", 2 matches) it does
+not autoplay — several clips starting at once would overlap into noise — but
+still loops once a user presses play.
+
+This surfaced a real bug in the installed Streamlit build (1.61.1): `st.audio`
+accepts `loop=True` in its Python signature but does not apply the native
+`loop` attribute to the rendered `<audio>` element — confirmed by inspecting
+the live DOM (`hasAttribute('loop')` was `false` with `loop=True` passed),
+not assumed from the changelog. `autoplay` was unaffected. Worked around with
+a small injected script (`_ENFORCE_AUDIO_LOOP_JS` in
+`components/render.py`) that sets `.loop = true` via a `MutationObserver`,
+covering both the initial render and any later Streamlit rerun. The injection
+mechanism itself went through two more real failures before working:
+`st.components.v1.html` is deprecated (its stated removal date has already
+passed) so `st.iframe` was used instead, and `st.iframe(..., height=0)`
+turned out to raise `StreamlitInvalidHeightError` — only discovered by reading
+the actual exception Streamlit rendered in the browser, not from its API docs.
+Final verification: fast-forwarded the real clip to 0.3s from its end,
+watched `currentTime` wrap back to the start with `paused: false` and
+`ended: false` — i.e. observed the loop actually occur, not just that the
+`loop` property was set correctly.
+
 ## Deployment
 
 **The backend image was 17.1 GB on the first build.** PyPI's default Linux

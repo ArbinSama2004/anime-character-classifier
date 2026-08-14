@@ -56,7 +56,9 @@ with result_column:
         st.success(f"**{character['name']}**")
         st.caption(f"{character['series']} — {confidence:.1%} confidence")
         st.progress(min(confidence, 1.0))
-        render_character_assets(character, image_caption=f"{character['name']} (reference image)")
+        render_character_assets(
+            character, image_caption=f"{character['name']} (reference image)", autoplay=True
+        )
     else:
         st.warning(result["message"])
         st.caption(f"Highest confidence was {confidence:.1%}, below the acceptance threshold.")
