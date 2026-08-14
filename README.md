@@ -12,7 +12,7 @@ See [docs/](docs/) for the full project overview.
 | ----- | ----- | ----- |
 | 1 | Project init and dataset preparation | complete |
 | 2 | Model development | ResNet-18 trained and evaluated ([results](docs/stage2-results.md)) |
-| 3 | Backend (FastAPI) | not started |
+| 3 | Backend (FastAPI) | complete ([details](docs/stage3-backend.md)) |
 | 4 | Frontend (Streamlit) and deployment | not started |
 
 ## Setup
@@ -78,6 +78,16 @@ Configs live in `training/configs/`: `resnet18.yaml` is the baseline,
 `mobilenet_v2.yaml` the efficiency comparison, `resnet18_320.yaml` the
 resolution experiment, and `smoke.yaml` a two-epoch pipeline check.
 
+## Stage 3: backend
+
+```bash
+uv run --package anime-api uvicorn anime_api.main:app --reload
+```
+
+Serves the selected model at `/predictions`, character metadata at
+`/characters`, and mounts `assets/` as static files. Full endpoint list, error
+contract and design notes in [docs/stage3-backend.md](docs/stage3-backend.md).
+
 ## Key design decisions
 
 **Class ordering is frozen in `assets/characters.json`.** Class indices come from
@@ -105,6 +115,12 @@ pipeline that will run in the API. A test pins the agreement.
 **Temperature is part of the threshold.** A threshold selected on
 temperature-scaled probabilities is meaningless against raw ones, so the
 temperature is stored in the checkpoint and every consumer must apply it.
+
+**Serving reuses training's preprocessing, not a re-implementation.** The
+backend's live-upload path calls the exact same `open_rgb`/`pad_to_square`
+functions Stage 1's offline pipeline uses, via a shared `anime_training`
+module. A test asserts the two paths produce a bit-identical tensor for the
+same source image.
 
 ## Limitations
 

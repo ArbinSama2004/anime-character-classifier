@@ -20,11 +20,18 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
-    # Pulled in so a plain `uv sync` installs torch and the training package.
+    # httpx is what FastAPI's TestClient needs at import time; it's a dev
+    # dependency of backend/pyproject.toml, but a plain `uv sync` at the
+    # workspace root does not pull in a member's *own* dev group -- only its
+    # main dependencies (via the anime-api entry below). Declared here too so
+    # `uv run pytest backend/tests` works right after a plain `uv sync`.
+    "httpx>=0.27",
+    # Pulled in so a plain `uv sync` installs every workspace member's deps.
     # Without this, `uv sync` at a workspace root installs only the root
     # project's dependencies and silently uninstalls every member's, which
     # breaks scripts/train.py with ModuleNotFoundError: No module named 'torch'.
     "anime-training",
+    "anime-api",
 ]
 
 [tool.uv.workspace]
@@ -32,6 +39,7 @@ members = ["backend", "frontend", "training"]
 
 [tool.uv.sources]
 anime-training = { workspace = true }
+anime-api = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -43,7 +51,12 @@ extend-exclude = ["*.ipynb"]
 [tool.ruff.lint.isort]
 # scripts/ is added to sys.path when the Stage 1 scripts run, so its shared
 # module is first-party even though it is not an installed package.
-known-first-party = ["dataset_common", "anime_training"]
+known-first-party = ["dataset_common", "anime_training", "anime_api"]
+
+[tool.ruff.lint.per-file-ignores]
+# File(...)/Depends(...) as argument defaults is FastAPI's required dependency-
+# injection pattern, not the mutable-default-argument bug B008 exists to catch.
+"backend/src/anime_api/routers/*.py" = ["B008"]
 
 [build-system]
 requires = ["hatchling"]

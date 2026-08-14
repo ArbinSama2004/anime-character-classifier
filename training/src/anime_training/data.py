@@ -7,7 +7,6 @@ checkpoint is reproducible on any machine.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +15,7 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 
+from .characters import load_characters
 from .config import PROJECT_ROOT
 
 # Registers the AVIF decoder. Processed images are JPEG, but keeping this here
@@ -26,7 +26,6 @@ except ImportError:  # pragma: no cover
     pass
 
 SPLITS_DIR = PROJECT_ROOT / "data" / "splits"
-CHARACTERS_JSON = PROJECT_ROOT / "assets" / "characters.json"
 
 
 @dataclass(frozen=True)
@@ -49,14 +48,11 @@ class ClassMap:
 
 
 def load_class_map() -> ClassMap:
-    payload = json.loads(CHARACTERS_JSON.read_text(encoding="utf-8"))
-    entries = sorted(payload["characters"], key=lambda c: c["class_index"])
-    if [e["class_index"] for e in entries] != list(range(len(entries))):
-        raise ValueError("characters.json class_index values must be contiguous from 0")
+    characters = load_characters()
     return ClassMap(
-        slugs=tuple(e["slug"] for e in entries),
-        names=tuple(e["name"] for e in entries),
-        series=tuple(e["series"] for e in entries),
+        slugs=tuple(c.slug for c in characters),
+        names=tuple(c.name for c in characters),
+        series=tuple(c.series for c in characters),
     )
 
 
