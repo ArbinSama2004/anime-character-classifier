@@ -20,19 +20,30 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    # Pulled in so a plain `uv sync` installs torch and the training package.
+    # Without this, `uv sync` at a workspace root installs only the root
+    # project's dependencies and silently uninstalls every member's, which
+    # breaks scripts/train.py with ModuleNotFoundError: No module named 'torch'.
+    "anime-training",
 ]
 
 [tool.uv.workspace]
-members = ["backend", "frontend"]
+members = ["backend", "frontend", "training"]
+
+[tool.uv.sources]
+anime-training = { workspace = true }
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Notebooks are exploratory and read top-to-bottom; the strictness that helps in
+# library code mostly produces noise there.
+extend-exclude = ["*.ipynb"]
 
 [tool.ruff.lint.isort]
 # scripts/ is added to sys.path when the Stage 1 scripts run, so its shared
 # module is first-party even though it is not an installed package.
-known-first-party = ["dataset_common"]
+known-first-party = ["dataset_common", "anime_training"]
 
 [build-system]
 requires = ["hatchling"]

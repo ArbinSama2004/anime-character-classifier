@@ -1,0 +1,417 @@
+{
+  "config_name": "resnet18-baseline",
+  "architecture": "resnet18",
+  "model_version": "0.1.0",
+  "input_size": 224,
+  "rejection_threshold": 0.66,
+  "temperature": 0.6046,
+  "classification": {
+    "n": 75,
+    "top1_accuracy": 0.9067,
+    "macro_precision": 0.9228,
+    "macro_recall": 0.9022,
+    "macro_f1": 0.9036,
+    "per_class": {
+      "naruto-uzumaki": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "support": 4
+      },
+      "sasuke-uchiha": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "support": 5
+      },
+      "kakashi-hatake": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "support": 5
+      },
+      "jiraiya": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "support": 5
+      },
+      "tsunade": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "monkey-d-luffy": {
+        "precision": 0.625,
+        "recall": 0.8333,
+        "f1": 0.7143,
+        "support": 6
+      },
+      "roronoa-zoro": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "nico-robin": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "trafalgar-d-law": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6
+      },
+      "shanks": {
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.6667,
+        "support": 5
+      },
+      "ichigo-kurosaki": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "byakuya-kuchiki": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "kenpachi-zaraki": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "yoruichi-shihouin": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 5
+      },
+      "kisuke-urahara": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 5
+      }
+    },
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    "class_order": [
+      "naruto-uzumaki",
+      "sasuke-uchiha",
+      "kakashi-hatake",
+      "jiraiya",
+      "tsunade",
+      "monkey-d-luffy",
+      "roronoa-zoro",
+      "nico-robin",
+      "trafalgar-d-law",
+      "shanks",
+      "ichigo-kurosaki",
+      "byakuya-kuchiki",
+      "kenpachi-zaraki",
+      "yoruichi-shihouin",
+      "kisuke-urahara"
+    ]
+  },
+  "rejection": {
+    "known_test_n": 75,
+    "ood_test_n": 63,
+    "false_rejection_rate": 0.24,
+    "false_acceptance_rate": 0.2063,
+    "ood_precision": 0.7353,
+    "ood_recall": 0.7937,
+    "auroc": 0.8421,
+    "by_category": {
+      "non_anime": {
+        "n": 17,
+        "mean_confidence": 0.4802,
+        "false_acceptance_rate": 0.1176
+      },
+      "other_anime": {
+        "n": 17,
+        "mean_confidence": 0.4478,
+        "false_acceptance_rate": 0.1176
+      },
+      "same_series": {
+        "n": 29,
+        "mean_confidence": 0.5532,
+        "false_acceptance_rate": 0.3103
+      }
+    }
+  },
+  "end_to_end_accuracy": 0.76,
+  "deployment": {
+    "checkpoint_mb": 42.7,
+    "median_ms": 16.3,
+    "p95_ms": 20.35
+  },
+  "caveats": [
+    "Test set holds 75 images across 15 classes (~5 per class); per-class metrics move ~20 points on one error.",
+    "Rejection metrics come from 63 OOD test images; the false-acceptance rate carries roughly +/- 0.12 at 95% confidence."
+  ]
+}

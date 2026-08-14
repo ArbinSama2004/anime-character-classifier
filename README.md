@@ -10,8 +10,8 @@ See [docs/](docs/) for the full project overview.
 
 | Stage | Scope | State |
 | ----- | ----- | ----- |
-| 1 | Project init and dataset preparation | in progress |
-| 2 | Model development | not started |
+| 1 | Project init and dataset preparation | complete |
+| 2 | Model development | ResNet-18 trained and evaluated ([results](docs/stage2-results.md)) |
 | 3 | Backend (FastAPI) | not started |
 | 4 | Frontend (Streamlit) and deployment | not started |
 
@@ -48,6 +48,36 @@ uv run python scripts/make_splits.py
 
 Writes grouped, stratified, seeded split manifests into `data/splits/`.
 
+## Stage 2 pipeline
+
+Real training runs on a GPU via [training/notebooks/train_colab.ipynb](training/notebooks/train_colab.ipynb).
+The same three commands run locally for smoke tests.
+
+```bash
+uv run python scripts/train.py --config training/configs/resnet18.yaml
+```
+
+Two phases: the new 15-class head trains against a frozen backbone, then the
+upper backbone unfreezes at a lower learning rate. Early stopping and model
+selection use the validation split only.
+
+```bash
+uv run python scripts/calibrate_threshold.py --checkpoint models/resnet18-baseline.pt --temperature-scale
+```
+
+Selects the confidence threshold from known validation and OOD validation, and
+writes it into the checkpoint. Never touches the test splits.
+
+```bash
+uv run python scripts/evaluate.py --checkpoint models/resnet18-baseline.pt
+```
+
+Final evaluation on the untouched test splits. Run once.
+
+Configs live in `training/configs/`: `resnet18.yaml` is the baseline,
+`mobilenet_v2.yaml` the efficiency comparison, `resnet18_320.yaml` the
+resolution experiment, and `smoke.yaml` a two-epoch pipeline check.
+
 ## Key design decisions
 
 **Class ordering is frozen in `assets/characters.json`.** Class indices come from
@@ -65,6 +95,16 @@ train and test would inflate reported accuracy.
 **OOD images are never trained on.** They exist only to select and evaluate a
 confidence threshold, and are grouped by subject so one unsupported character
 cannot appear in both the threshold-selection and test sets.
+
+**Training and inference are held to the same scale.** `RandomResizedCrop` with
+`scale=(0.55, 1.0)` keeps a mean 0.775 of the frame; the deterministic centre
+crop at ratio 0.875 keeps 0.766. Validation uses the inference transform, not the
+training one, so the number driving model selection is measured through the
+pipeline that will run in the API. A test pins the agreement.
+
+**Temperature is part of the threshold.** A threshold selected on
+temperature-scaled probabilities is meaningless against raw ones, so the
+temperature is stored in the checkpoint and every consumer must apply it.
 
 ## Limitations
 
